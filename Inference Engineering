@@ -8,3 +8,29 @@ In an LLM, parameters are all the internal numerical values learned during train
 CPU vs GPU = Sequential vs Parallel processing
 
 vllm- a model server - built on top of pytorch
+
+TTFT- Time to first Token- Prefill phase
+• The time from sending your prompt until Token 1 appears on screen. It measures the prefill phase (reading all prompt tokens in parallel + 1 full pass through the model weights).
+TPOT- Time Per Output Token
+The average time between each subsequent token (Token 2, Token 3, ..., Token N). It measures each step of the decode phase (1 full pass through the model weights + reading the KV cache for a single token).
+
+
+KV cache stores the attention states (Keys and Values) of tokens within a single request so they are not recomputed during decode, whereas prefix caching saves and reuses those KV cache blocks across multiple requests that share the same starting tokens.
+
+How They Work Together
+
+• KV Cache (Within One Request): During prefill, the model computes Key and Value vectors for your prompt and stores them in GPU VRAM. During decode, each new token reads that stored KV cache to attend to past tokens without re-running prefill, and appends its own KV vectors to the cache. Once the request finishes, a standard KV cache is discarded.
+• Prefix Caching (Across Multiple Requests): Also known as prompt caching, this keeps the KV cache blocks from common prompt prefixes (such as a long system prompt, tool definitions, or a shared document) in memory after a request ends. When a new request arrives with the exact same starting tokens, the inference engine skips prefill for those cached tokens and jumps straight to processing only the new user query.
+
+Key Differences
+
+
+	KV Cache	                                                                          Prefix Caching (Prompt Caching)
+Scope	Single request (prefill → decode)	                                             Multiple requests or multi-turn sessions
+Primary Metric Improved	TPOT (avoids re-reading the prompt at every decode step)	   TTFT (skips prefill computation for repeated prompt prefixes)
+Requirement	Works on every prompt automatically	                                     Requires an exact token-for-token match from the start of the prompt
+Lifecycle	Created at prefill, freed when the response finishes	                     Retained in GPU VRAM (or offloaded to CPU RAM) using LRU eviction
+
+
+
+
