@@ -42,3 +42,23 @@ Sharding- Spliting a model across GPU.(when Large size model cant fit into singl
 
 NV-Link(Intra-node / Scale-Up)-used to connect all the GPUs within a same host/node.
 RDMA(Infiniband)Remote Direct Memory Access (Inter-node / Scale-Out)- Between nodes/host
+
+llm-d
+Why we need llm-d?
+Not every request is equal.
+Serving models is hard.
+- Model barely fits into memory
+- Every token rereads the whole model
+- Saved work pins a chat to one server
+- Memory caps how many request  a server can serve
+- Wrong routing wastes costly GPU
+
+llm-d- redha, google, ibm, nvidia
+
+What is llm-d?
+A smart router sit infront of model server, send a request to a server best equiped to handle it.
+It checks saved work in the server, how much memory is free in the server and how long its queue is.
+This way will get 3x throughput and 2x response speed.
+llm-d can divide the work between server, few server marked for prefill(H100 for fast compute) and next for decode(H200 for memory heavy). and serve accordingly.
+Prefill can send the saved work to decode server via a fast link.
+70% more effiency with same hardware by using llm-d
