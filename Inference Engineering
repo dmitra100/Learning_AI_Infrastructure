@@ -32,5 +32,12 @@ Requirement	Works on every prompt automatically	                                
 Lifecycle	Created at prefill, freed when the response finishes	                     Retained in GPU VRAM (or offloaded to CPU RAM) using LRU eviction
 
 
+One GPU and Many Users?
+
+Batching- Send multiple user prompts together to LLM to process it.
+
+Throughtput-
+
+Sharding- Spliting a model across GPU.(when Large size model cant fit into single GPU)
 
 
