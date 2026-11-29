@@ -40,4 +40,5 @@ Throughtput-
 
 Sharding- Spliting a model across GPU.(when Large size model cant fit into single GPU)
 
-
+NV-Link(Intra-node / Scale-Up)-used to connect all the GPUs within a same host/node.
+RDMA(Infiniband)Remote Direct Memory Access (Inter-node / Scale-Out)- Between nodes/host
