@@ -155,3 +155,52 @@ GPU 3 (node002):  2 workloads
 ✓ One physical GPU now serves two users at 0.5 each — efficient sharing within the project quota. Challenge complete!
 
 ★ CHALLENGE COMPLETE — Share a GPU with Run:ai fractional allocation
+
+
+Schedule an inference service on the L40S nodes
+Scenario: Contoso's real-time inference service is cost-sensitive and should run on the L40S inference nodes, not the pricier A100/H100 training nodes. Label the L40S nodes and pin the deployment to them with a node selector.
+
+Environment: contoso-pod Kubernetes. L40S nodes are node007-008 (category l40s-inference, 4x L40S each). Use node labels + a nodeSelector (or affinity) to place the inference pods on the right hardware.
+1. List the nodes and their GPU labels
+2. Label the L40S nodes for inference
+3. Deploy the inference service pinned to the labeled nodes
+4. Confirm the inference pods are running on the L40S nodes
+
+Welcome to the NCP-AIO lab VM.
+Read the instruction panel on the left, then work through the steps.
+(Tab completes commands · ↑/↓ recalls history · type 'hint' if stuck.)
+
+[root@bcm-head ~]# kubectl get node
+NAME      STATUS   ROLES    GPU.PRODUCT
+node001   Ready    worker   A100-SXM4-80GB
+node005   Ready    worker   H100-SXM5-80GB
+node007   Ready    worker   L40S
+node008   Ready    worker   L40S
+✓ node007-008 are the L40S inference nodes. Add a clear label to target them.
+[root@bcm-head ~]# hint
+HINT — goal: Label the L40S nodes for inference
+      try something like: kubectl label nodes node0078
+[root@bcm-head ~]# kubectl label nodes node007
+node/node007 labeled
+node/node008 labeled  (workload=inference)
+✓ Nodes labeled. Now deploy the service pinned to those nodes with a nodeSelector.
+[root@bcm-head ~]# kubectl label nodes node008
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# kubectl
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# hint
+HINT — goal: Deploy the inference service pinned to the labeled nodes
+      try something like: kubectl apply -f
+[root@bcm-head ~]# kubectl apply -f
+deployment.apps/triton-inference created
+(spec.template.spec.nodeSelector: workload=inference)
+✓ Deployment created with the nodeSelector. Confirm the pods landed on the L40S nodes.
+[root@bcm-head ~]# kubectl get node
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# kubectl get pod
+NAME                        READY  STATUS    NODE
+triton-inference-6c8f-abcde 1/1    Running   node007
+triton-inference-6c8f-fghij 1/1    Running   node008
+✓ Inference pods are Running on node007-008 (L40S) — training GPUs stay free for training. Challenge complete!
+
+★ CHALLENGE COMPLETE — Schedule an inference service on the L40S nodes
