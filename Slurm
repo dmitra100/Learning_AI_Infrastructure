@@ -1,0 +1,5 @@
+https://slurm.schedmd.com/
+
+What is GRES in slurm?
+Generic Resource (GRES) Scheduling
+Slurm supports the ability to define and schedule arbitrary Generic RESources (GRES). Additional built-in features are enabled for specific GRES types, including Graphics Processing Units (GPUs), CUDA Multi-Process Service (MPS) devices, and Sharding through an extensible plugin mechanism.
