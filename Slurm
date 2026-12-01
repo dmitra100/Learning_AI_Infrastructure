@@ -3,3 +3,155 @@ https://slurm.schedmd.com/
 What is GRES in slurm?
 Generic Resource (GRES) Scheduling
 Slurm supports the ability to define and schedule arbitrary Generic RESources (GRES). Additional built-in features are enabled for specific GRES types, including Graphics Processing Units (GPUs), CUDA Multi-Process Service (MPS) devices, and Sharding through an extensible plugin mechanism.
+
+Slurm Commands:
+ 
+
+1. Drain node002 with a reason so running jobs finish but no new ones start
+2. Confirm the node is draining/drained and see the reason
+3. Do the maintenance on the node (e.g. check it over SSH)
+4. Return node002 to service
+5. Verify node002 is idle and accepting jobs
+[root@bcm-head ~]# hint
+HINT — goal: Drain node002 with a reason so running jobs finish but no new ones start
+      try something like: scontrol update nodename=node002 state=drain
+[root@bcm-head ~]# scontrol update nodename=node002 state=drain
+(node002 state set to DRAIN)
+✓ DRAIN (not DOWN) lets current jobs complete. Always include a reason so others know why.
+[root@bcm-head ~]# hint
+HINT — goal: Confirm the node is draining/drained and see the reason
+      try something like: sinfo -R
+[root@bcm-head ~]# sinfo -R
+REASON               USER  TIMESTAMP           NODELIST
+firmware update      root  2026-07-02T14:05:11 node002
+✓ Reason is recorded. Wait for its running jobs to finish, then do the maintenance.
+[root@bcm-head ~]# hint
+HINT — goal: Do the maintenance on the node (e.g. check it over SSH)
+      try something like: ssh node002
+[root@bcm-head ~]# ssh node002
+node002: firmware updated, node healthy (dcgmi diag -r 2: Pass)
+✓ Maintenance done. Return the node to service.
+[root@bcm-head ~]# hint
+HINT — goal: Return node002 to service
+      try something like: scontrol update nodename=node002 state=resume
+[root@bcm-head ~]# scontrol update nodename=node002 state=resume
+(node002 state set to RESUME)
+✓ RESUME clears the DRAIN. Verify it's schedulable again.
+[root@bcm-head ~]# hint
+HINT — goal: Verify node002 is idle and accepting jobs
+      try something like: sinfo
+[root@bcm-head ~]# sinfo
+PARTITION AVAIL  TIMELIMIT  NODES  STATE NODELIST
+defq*        up   infinite      4   idle node[001-004]
+✓ node002 is IDLE again. Challenge complete! (Remember: DRAIN = graceful, DOWN = kills running jobs.)
+
+★ CHALLENGE COMPLETE — Drain a node for planned maintenance
+
+
+Scenario: A multi-node training run is unusually slow. You suspect the InfiniBand fabric: one node's link may be running below its rated speed. Use the IB fabric tools to find the bad link and identify the node.
+
+Environment: DGX A100 cluster on a 4X NDR (400 Gb/s) InfiniBand fabric (ConnectX-7 HCAs, one NDR switch, managed by UFM / the subnet manager). Root shell on the head node. IB diagnostics: ibstat, iblinkinfo, ibdiagnet, ibtracert.
+1. Run a fabric-wide health check to spot any bad links
+2. Show per-link rates to confirm which link is down-rated
+3. Check the HCA state on the affected node
+4. Trace the path to confirm it traverses the degraded link
+
+
+hint
+HINT — goal: Run a fabric-wide health check to spot any bad links
+      try something like: ibdiagnet
+[root@bcm-head ~]# ibdiagent
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# hint
+HINT — goal: Run a fabric-wide health check to spot any bad links
+      try something like: ibdiagnet
+[root@bcm-head ~]# ibdiagnet
+ibdiagnet fabric summary
+-------------------------------------------------
+  Nodes ......................... 4 HCAs, 1 switch
+  Subnet Manager ................ MASTER on ibsw01 (priority 15)
+  Speed / Width ................. -W- 1 link at reduced speed (4X EDR) on node003
+  Errors ........................ 1 warning
+
+-W- Link on node003/P1 is Active but negotiated 4X EDR instead of 4X NDR. Check cable/port.
+✓ ibdiagnet flags one degraded link on node003 (running 4X EDR ~100 Gb/s instead of 4X NDR 400 Gb/s). Confirm with per-link detail.
+[root@bcm-head ~]# ibdiagent
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# ibdiagnet
+(command ran, but it doesn't move the scenario forward — type 'hint' if you're stuck)
+[root@bcm-head ~]# hint
+HINT — goal: Show per-link rates to confirm which link is down-rated
+      try something like: iblinkinfo
+[root@bcm-head ~]# iblinkinfo
+Switch: 0x08c0eb00aabb0001 ibsw01:
+   1      1[  ] ==( 4X 106.25 Gbps Active/LinkUp)==>    1 node001/1
+   1      2[  ] ==( 4X 106.25 Gbps Active/LinkUp)==>    2 node002/1
+   1      3[  ] ==( 4X 25.0 Gbps Active/LinkUp *DEGRADED*)==>   3 node003/1
+   1      4[  ] ==( 4X 106.25 Gbps Active/LinkUp)==>    4 node004/1
+✓ node003's port negotiated 4X EDR (25 Gbps/lane) instead of NDR — the classic sign of a bad cable, dirty connector, or failing port.
+[root@bcm-head ~]# hint
+HINT — goal: Check the HCA state on the affected node
+      try something like: ssh node003 ibstat
+[root@bcm-head ~]# ssh node003 ibstat
+CA 'mlx5_0'
+	Port 1:
+		State: Active
+		Physical state: LinkUp
+		Rate: 100 Gb/sec (4X EDR)
+		Base lid: 3
+		SM lid: 1
+		Link layer: InfiniBand
+✓ The HCA is Active/LinkUp but only at 4X EDR — so it's a link-quality issue (cable/port), not a dead adapter.
+[root@bcm-head ~]# hint
+HINT — goal: Trace the path to confirm it traverses the degraded link
+      try something like: ibtracert node003
+[root@bcm-head ~]# ibtracert node003
+From ca lid 3 "node003"
+[1] -> switch port {S-ibsw01}[3] lid 1 "ibsw01"
+[1] -> ca port {H-node001}[1] lid 1 "node001"
+To ca lid 1 "node001"
+(!) path traverses the degraded link on node003
+✓ Confirmed: traffic to/from node003 crosses the degraded switch port. The fix is physical — reseat or replace the cable, or drain node003 and open a hardware ticket. Challenge complete!
+
+★ CHALLENGE COMPLETE — Diagnose a degraded InfiniBand link
+
+
+Share a GPU with Run:ai fractional allocation
+Scenario: Several notebook users each need only part of a GPU. Instead of giving each a whole GPU, use Run:ai to allocate fractional GPUs under a project quota so the device is shared efficiently.
+
+Environment: Kubernetes GPU cluster with Run:ai installed (scheduler + CLI). Run:ai supports fractional GPU allocation (e.g. 0.5 GPU), project/department quotas, and priority-based scheduling. The L1 Researcher role can submit jobs but not change cluster settings.
+1. Log in and check the Run:ai projects/quota you can use
+2. Submit an interactive job requesting a fractional GPU (0.5)
+3. Check the job's status and where it landed
+4. Confirm the GPU is shared (two fractional workloads on one device)
+
+researcher@login:~$ hint
+HINT — goal: Log in and check the Run:ai projects/quota you can use
+      try something like: runai list projects
+researcher@login:~$ runai list projects
+PROJECT     DEPARTMENT   GPU QUOTA   GPUs USED
+team-nlp    research     4.0         2.5
+(you are an L1 Researcher in project team-nlp)
+✓ The project has 4 GPU quota, 2.5 in use — room for a fractional job. Submit one requesting half a GPU.
+researcher@login:~$ hint
+HINT — goal: Submit an interactive job requesting a fractional GPU (0.5)
+      try something like: runai submit.*--gpu= 0.5
+researcher@login:~$ runai submit.*--gpu= 0.5
+The job 'nb-fractional' has been submitted successfully
+Requested: 0.5 GPU, project team-nlp
+✓ Run:ai packs your 0.5-GPU job onto a shared device (via time-slicing/MPS under the hood). Check it's running.
+researcher@login:~$ runai list projects
+NAME            STATUS    GPUs   NODE
+nb-fractional   Running   0.5    node002  (sharing GPU 3 with 1 other job)
+✓ Your job shares GPU 3 at 0.5 — two 0.5 jobs fit on one physical GPU. Verify the GPU view.
+researcher@login:~$ hint
+HINT — goal: Confirm the GPU is shared (two fractional workloads on one device)
+      try something like: runai top
+researcher@login:~$ runai top
+GPU 3 (node002):  2 workloads
+  nb-fractional        0.5 GPU   researcher
+  train-small          0.5 GPU   anna
+(device fully utilized by two fractional jobs)
+✓ One physical GPU now serves two users at 0.5 each — efficient sharing within the project quota. Challenge complete!
+
+★ CHALLENGE COMPLETE — Share a GPU with Run:ai fractional allocation
