@@ -20,3 +20,6 @@ vLLM can now read KV cache straight from shared storage into GPU memory, on mult
 https://lnkd.in/p/g7zUJwmz
  NVIDIA Dynamo: Distributed Inference Architecture
 https://yuro-py.github.io/distributed-inference/blog/dynamo-architecture.pdf
+
+nccl vs nixl
+https://debarshidas.dev/writing/nccl-vs-nixl
