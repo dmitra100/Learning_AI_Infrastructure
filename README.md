@@ -12,3 +12,6 @@ https://www.youtube.com/watch?v=hBzUokVYQkI
 https://www.couchbase.com/blog/ai-inference-vs-training/
 https://llm-d.ai/
 https://media.licdn.com/dms/document/media/v2/D4D1FAQFk4eWu0tx4sA/feedshare-document-url-metadata-scrapper-pdf/B4DaI5DQaUIcA4-/0/1796253486911?e=1796889600&v=beta&t=tI4pUchx-p6FhQsiFahqlLs48bPkE_P5T9u9OfPZtRI
+
+Inference Routing:
+https://ss.ekzhang.com/p/inference-routing
