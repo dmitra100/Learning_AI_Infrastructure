@@ -25,3 +25,8 @@ nccl vs nixl
 https://debarshidas.dev/writing/nccl-vs-nixl
 disaggregated-prefill-decode-nvidia
 https://debarshidas.dev/writing/disaggregated-prefill-decode-nvidia
+
+kubernetes and GPU, MIG
+GPU architecture + MIG + DRA + Kubernetes scheduling + topology + NUMA + NCCL + RDMA + inference benchmarking
+
+https://www.linkedin.com/pulse/kubernetes-dra-nvidia-mig-moving-from-give-me-gpu-mohamed-elgamasy-wdw0e/
