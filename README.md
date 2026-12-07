@@ -23,3 +23,5 @@ https://yuro-py.github.io/distributed-inference/blog/dynamo-architecture.pdf
 
 nccl vs nixl
 https://debarshidas.dev/writing/nccl-vs-nixl
+disaggregated-prefill-decode-nvidia
+https://debarshidas.dev/writing/disaggregated-prefill-decode-nvidia
