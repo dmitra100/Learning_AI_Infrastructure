@@ -15,3 +15,6 @@ https://media.licdn.com/dms/document/media/v2/D4D1FAQFk4eWu0tx4sA/feedshare-docu
 
 Inference Routing:
 https://ss.ekzhang.com/p/inference-routing
+
+vLLM can now read KV cache straight from shared storage into GPU memory, on multi-GPU engines too.
+https://lnkd.in/p/g7zUJwmz
