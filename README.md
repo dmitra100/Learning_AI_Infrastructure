@@ -18,3 +18,5 @@ https://ss.ekzhang.com/p/inference-routing
 
 vLLM can now read KV cache straight from shared storage into GPU memory, on multi-GPU engines too.
 https://lnkd.in/p/g7zUJwmz
+ NVIDIA Dynamo: Distributed Inference Architecture
+https://yuro-py.github.io/distributed-inference/blog/dynamo-architecture.pdf
