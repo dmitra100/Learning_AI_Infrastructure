@@ -30,3 +30,5 @@ kubernetes and GPU, MIG
 GPU architecture + MIG + DRA + Kubernetes scheduling + topology + NUMA + NCCL + RDMA + inference benchmarking
 
 https://www.linkedin.com/pulse/kubernetes-dra-nvidia-mig-moving-from-give-me-gpu-mohamed-elgamasy-wdw0e/
+GPU-Inference
+https://athrael.net/courses/gpu-inference
