@@ -32,3 +32,5 @@ GPU architecture + MIG + DRA + Kubernetes scheduling + topology + NUMA + NCCL + 
 https://www.linkedin.com/pulse/kubernetes-dra-nvidia-mig-moving-from-give-me-gpu-mohamed-elgamasy-wdw0e/
 GPU-Inference
 https://athrael.net/courses/gpu-inference
+AI Performance Engineering
+https://github.com/wafer-ai/gpu-perf-engineering-resources
